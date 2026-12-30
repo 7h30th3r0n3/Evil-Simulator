@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evil-M5Project simulator</title>
+<meta name="description" content="The real Evil-M5Project firmware running in your browser, on a simulated Cardputer. Nothing is transmitted.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Evil-M5Project <span>simulator</span></h1>
+  <nav>
+    <a href="https://7h30th3r0n3.github.io/Evil-Flasher/">Flash a real one</a>
+    <a href="https://github.com/7h30th3r0n3/Evil-M5Project/wiki">Wiki</a>
+    <a class="star" href="https://github.com/7h30th3r0n3/Evil-M5Project">★ Star on GitHub</a>
+  </nav>
+</header>
+<main>
+  <section id="stage">
+    <div id="device">
+      <img src="img/cardputer.webp" alt="M5Stack Cardputer ADV" draggable="false">
+      <canvas id="screen" width="240" height="135" aria-label="Cardputer screen"></canvas>
+      <div id="led"></div>
+      <div id="keys"></div>
+      <div id="boot"><p id="bootmsg">Loading the firmware…</p></div>
+    </div>
+    <p id="hint">Click the keys or use your keyboard: arrows, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to go back, <kbd>I</kbd> for the help of the feature you are on.</p>
+    <div id="now"><span id="nowname">Main menu</span><a id="nowwiki" target="_blank" rel="noopener" href="https://github.com/7h30th3r0n3/Evil-M5Project/wiki">Open the wiki</a><button id="sound" type="button" aria-pressed="true">Sound on</button><button id="reset" type="button">Reset</button></div>
+  </section>
+  <aside>
+    <div id="tabs" role="tablist">
+      <button role="tab" data-t="feat" aria-selected="true">Features</button><button role="tab" data-t="around" aria-selected="false">Around you</button><button role="tab" data-t="pc" aria-selected="false">USB host</button><button role="tab" data-t="serial" aria-selected="false">Serial</button>
+    </div>
+    <div class="pane" id="p-feat"><input id="find" type="search" placeholder="Filter features" aria-label="Filter features"><ul id="list"></ul></div>
+    <div class="pane" id="p-around" hidden><p class="note">What the simulated neighbourhood sees and does. All networks, people and passwords here are made up.</p><ol id="feed"></ol></div>
+    <div class="pane" id="p-pc" hidden><p class="note">The computer at the other end of the USB cable. BadUSB, Mouse Jiggler and the USB tools act here.</p><div id="desk"><pre id="typed"></pre><div id="cursor"></div></div></div>
+    <div class="pane" id="p-serial" hidden><pre id="term"></pre><form id="sform"><input id="sline" autocomplete="off" spellcheck="false" placeholder="help" aria-label="Serial command"><button>Send</button></form></div>
+  </aside>
+</main>
+<footer>This page runs the actual V2.0.0 firmware, compiled for the browser. Radios, network and USB are simulated: nothing leaves this tab. Use the real thing only on equipment you own or are allowed to test.</footer>
+<script src="evil.js"></script>
+<script src="wiki.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

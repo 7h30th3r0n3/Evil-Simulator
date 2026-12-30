@@ -1,0 +1,6 @@
+build/
+node_modules/
+__pycache__/
+web/evil.js
+web/evil.wasm
+web/sd.bin

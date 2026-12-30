@@ -1,0 +1,4 @@
+[submodule "firmware"]
+	path = firmware
+	url = https://github.com/7h30th3r0n3/Evil-M5Project.git
+	shallow = true

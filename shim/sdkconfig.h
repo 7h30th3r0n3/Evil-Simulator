@@ -1,0 +1,9 @@
+#pragma once
+#define CONFIG_IDF_TARGET "esp32s3"
+#define CONFIG_IDF_TARGET_ESP32S3 1
+#define CONFIG_NIMBLE_ENABLED 1
+#define CONFIG_BT_NIMBLE_ENABLED 1
+#define CONFIG_FREERTOS_HZ 1000
+#define CONFIG_SOC_WIFI_SUPPORT_5G 0
+#include "soc/soc_caps.h"
+#define CONFIG_LWIP_IPV6 1

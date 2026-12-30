@@ -1,0 +1,5 @@
+#pragma once
+#define SOC_USB_OTG_SUPPORTED 1
+#define SOC_BLE_SUPPORTED 1
+#define SOC_WIFI_SUPPORTED 1
+#define SOC_WIFI_SUPPORT_5G 0
