@@ -1,15 +1,20 @@
 # Evil-M5Project simulator
 
-The real Evil-M5Project V2 firmware, compiled to WebAssembly and running in a web page on a simulated Cardputer. Same menus, same screens, same keys, same `I` help: the firmware sources are used as they are, only the hardware underneath is replaced.
+### [Open the simulator](https://7h30th3r0n3.github.io/Evil-Simulator/)
+
+The real [Evil-M5Project](https://github.com/7h30th3r0n3/Evil-M5Project) V2 firmware, compiled to WebAssembly and running in a web page on a simulated Cardputer. Same menus, same screens, same keys, same `I` help: the firmware sources are used as they are apart from one group of Sub-GHz decoders (see Limits), only the hardware underneath is replaced.
+
+To put it on a device, use the [Evil-Flasher](https://7h30th3r0n3.github.io/Evil-Flasher/). Each feature is documented in the [wiki](https://github.com/7h30th3r0n3/Evil-M5Project/wiki).
 
 Nothing is transmitted. The WiFi networks, Bluetooth devices, LAN hosts, tags, remotes and people around the device are invented and live inside the page.
 
 ## Run it
 
 ```sh
-git clone --recursive <this repo>
+git clone --recursive https://github.com/7h30th3r0n3/Evil-Simulator.git
 source ~/emsdk/emsdk_env.sh     # Emscripten
 make serve                      # builds, then http://localhost:8791
+make deploy                     # publishes web/ to GitHub Pages
 ```
 
 `?run=Wall Of Flipper` opens a feature directly, handy for links from the wiki.
@@ -39,8 +44,10 @@ make serve                      # builds, then http://localhost:8791
 - The NFC relay needs a second device, so it only shows its waiting screens.
 - LLM Chat answers with a canned text.
 - Timing, memory use and radio range are not those of a real Cardputer: test firmware changes on hardware.
+- The rolling-code gate decoders (Somfy, Nice Flor-S, Security+, Hormann HSM, Marantec, Dooya, CAME Atomo and Twee) are left out, because their code is under AGPL-3.0. In the simulator, Cap Sub-GHz does not recognise those remotes.
 
-## Before making this public
+## License
 
-- `web/img/cardputer.webp` is cut from a retailer's product photo. Replace it with our own.
-- Two Sub-GHz files of the firmware are copyleft, see `LICENSES.md` in Evil-M5Project.
+MIT, see [LICENSE](LICENSE). The libraries in `vendor/` keep their own licenses, listed in [LICENSES](LICENSES/README.md). The Cardputer photo (`web/img/cardputer.webp`) is a product photo that belongs to its owner and is not covered by the MIT license.
+
+For education and authorized testing only.

@@ -39,4 +39,8 @@ serve: web/evil.js web/sd.bin
 	cd web && python3 -m http.server 8791 --bind 127.0.0.1
 test: web/evil.js web/sd.bin
 	node tests/sweep.cjs build/sweep
-.PHONY: serve test
+# publishes web/ to the gh-pages branch (GitHub Pages)
+deploy: web/evil.js web/sd.bin
+	rm -rf $(B)/pages && mkdir -p $(B)/pages && cp -r web/. $(B)/pages/ && cp -r LICENSE LICENSES $(B)/pages/ && touch $(B)/pages/.nojekyll
+	cd $(B)/pages && git init -q -b gh-pages && git add -A && git -c user.name="$$(git -C ../.. config user.name)" -c user.email="$$(git -C ../.. config user.email)" commit -qm "Publish $$(git -C ../.. rev-parse --short HEAD)" && git push -qf "$$(git -C ../.. remote get-url origin)" gh-pages
+.PHONY: serve test deploy
