@@ -15,6 +15,8 @@ typedef std::function<void(void)> OnReceiveCb;
 class HardwareSerial : public Stream {
  public:
   explicit HardwareSerial(int port) : port_(port) {}
+  ~HardwareSerial() { end(); }
+  static HardwareSerial* simOn(int port);   // the instance that currently drives this UART
   void begin(unsigned long baud = 115200, uint32_t cfg = SERIAL_8N1, int8_t rx = -1, int8_t tx = -1, bool inv = false, unsigned long to = 20000UL, uint8_t thr = 120);
   void end(bool full = true);
   void updateBaudRate(unsigned long b) { baud_ = b; }

@@ -1,0 +1,3 @@
+[Simulated cameras]
+Garage | http://192.168.1.26:8080/video
+Shop | http://192.168.1.25:8080/shop/video

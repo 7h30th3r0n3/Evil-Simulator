@@ -54,7 +54,8 @@ void simBleWorld() {
     // Suspicious serial module near a payment terminal
     dev("201604281937", 0, -54, advFlags() + advName("HC-05"), 1400, {gap("HC-05"), {"ffe0", {{"ffe1", 2 | 8 | 16, "OK+READY"}}}}),
     // Drones broadcasting Remote ID
-    dev("90AF2207C4B1", 1, -71, advSd16(0xFFFA, std::string("\x0D\x01", 2) + hex("02 12") + std::string("1581F5SIM00DR0NE0042")), 900),
+    dev("90AF2207C4B1", 1, -71, advSd16(0xFFFA, hex("0D 01") + hex("02 12") + "1581F5SIM00DR0NE0042" + std::string(3, '\0')), 900),
+    dev("90AF2207C4B1", 1, -71, advSd16(0xFFFA, hex("0D 02 12 20 5A 14 00") + le32(488571000) + le32(22991000) + hex("C409C409D0074A330A00") + std::string(2, '\0')), 1000),
     // Everyday gadgets, all connectable
     dev("A4C1387F2E10", 0, -60, advFlags() + advName("LYWSD03 Thermo") + adv16(0x181A), 700, {gap("LYWSD03 Thermo"), info("DemoTech", "TH-03", "1.0.4"), batt(81), {"181a", {{"2a6e", 2 | 16, hex("3A08")}, {"2a6f", 2 | 16, hex("7C12")}}}}),
     dev("E8315BD20A77", 1, -62, advFlags() + advName("FitBand 7") + adv16(0x180D), 650, {gap("FitBand 7"), info("DemoFit", "FB7", "3.2.1"), batt(64), {"180d", {{"2a37", 16, hex("0048")}, {"2a38", 2, hex("02")}}}}),

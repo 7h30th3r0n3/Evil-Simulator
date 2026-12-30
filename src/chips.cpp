@@ -9,6 +9,7 @@
 #include <SPI.h>
 #include <emscripten.h>
 #include <mbedtls/aes.h>
+#include <deque>
 #include <mbedtls/md.h>
 extern std::string simModuleName; void simAdvanceUs(uint32_t us); bool simIrq(uint8_t pin); bool simIrqArmed(uint8_t pin); SX1262* simLora();
 typedef std::string S; static S rnd(size_t n) { S s(n, 0); esp_fill_random(&s[0], n); return s; }
@@ -26,10 +27,12 @@ static uint8_t xfer(uint8_t d) {
   if (a < 0x30) reg[a] = d; if (hdr & 0x40 && a < 0x2F) hdr++; return 0;
 }
 // A remote control near the receiver: each frame is played as edges on GDO0, exactly what the capture ISR expects.
-static const uint8_t GDO0 = 15; static void pulse(bool lv, uint32_t us) { simAdvanceUs(us); simPins[GDO0] = !lv; simIrq(GDO0); }
+static const uint8_t GDO0 = 15; static std::deque<std::pair<bool, uint32_t>> wave; static uint64_t polled = 0;   // the raw recorder polls the pin instead: it gets the same frame read by read
+static void pulse(bool lv, uint32_t us) { if (!simIrqArmed(GDO0)) { wave.push_back({lv, us}); return; } simAdvanceUs(us); simPins[GDO0] = !lv; simIrq(GDO0); }
 static void princeton(uint64_t code, int bits, int s, int l, int hdrMult, int reps) { simPins[GDO0] = 0; pulse(false, s * hdrMult); for (int r = 0; r < reps; r++) { for (int i = bits - 1; i >= 0; i--) { bool b = code >> i & 1; pulse(true, b ? l : s); pulse(false, b ? s : l); } pulse(true, s); pulse(false, s * hdrMult); } }
 static void came(uint32_t code, int bits, int s, int l, int hdrMult, int reps) { simPins[GDO0] = 0; pulse(false, s * hdrMult); for (int r = 0; r < reps; r++) { pulse(true, s); for (int i = bits - 1; i >= 0; i--) { bool b = code >> i & 1; pulse(false, b ? l : s); pulse(true, b ? s : l); } pulse(false, s * hdrMult); } }
-static void remotes() { if (state != 13 || !simIrqArmed(GDO0)) return; float f = mhz(); static int n = 0; auto near = [&](float c) { return fabsf(f - c) < 0.2f; };
+static int level() { polled = simNowUs(); if (state != 13) { wave.clear(); return simPins[GDO0]; } if (wave.empty()) return 0; simAdvanceUs(10); auto& w = wave.front(); bool lv = w.first; if (w.second <= 10) wave.pop_front(); else w.second -= 10; return lv; }
+static void remotes() { if (state != 13 || (!simIrqArmed(GDO0) && (simNowUs() - polled > 100000 || !wave.empty()))) return; float f = mhz(); static int n = 0; auto near = [&](float c) { return fabsf(f - c) < 0.2f; };
   if (near(433.92f)) switch (n++ % 4) { case 0: princeton(0x5A3C10 | (1 << (n / 4 % 4)), 24, 390, 1170, 36, 4); break; case 1: came(0x7C4, 12, 320, 640, 56, 4); break; case 2: came(0x2B9, 12, 700, 1400, 36, 3); break; default: princeton(0x91E7 << 8 | 0x35, 24, 390, 1170, 36, 4); }
   else if (near(315.0f)) princeton(0xC40F21, 24, 390, 1170, 36, 4); else if (near(868.35f)) came(0x1F3A66, 24, 350, 700, 47, 3); }
 }
@@ -99,7 +102,7 @@ static uint8_t begin() { have = spB = false; return 0; }
 static bool sub() { return simModuleName == "Cap Sub-GHz"; } static bool isNrf() { return simModuleName.rfind("nRF24", 0) == 0; }
 static int s_lr = 0; static uint8_t s_lrc[3];
 extern "C" { void simPinWritten(uint8_t p, uint8_t v) { if (v) return; if (p == 5) { cc::have = false; s_lr = 0; } else if (p == 6) { nrf::have = false; nfc::begin(); } }
-int simPinRead(uint8_t p) { if (p == 39) return !(!simPins[5] || !simPins[6]); return simPins[p]; } }
+int simPinRead(uint8_t p) { if (p == cc::GDO0 && cc::state == 13 && !simIrqArmed(p)) return cc::level(); if (p == 39) return !(!simPins[5] || !simPins[6]); return simPins[p]; } }
 uint8_t SPIClass::transfer(uint8_t d) {
   if (!simPins[6]) return isNrf() ? nrf::xfer(d) : nfc::xfer(d);
   if (!simPins[5]) { if (sub()) return cc::xfer(d); int i = s_lr++; if (i < 3) { s_lrc[i] = d; return 0x22; } return s_lrc[0] == 0x1D ? (i & 1 ? 0x14 : 0x24) : 0; }

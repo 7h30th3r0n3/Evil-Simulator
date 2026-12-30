@@ -60,7 +60,8 @@ int NetworkClient::connect(IPAddress ip, uint16_t port, int32_t to) {
   }
   if (!simStaUp()) { delay(20); return 0; }
   bool lan = ip[0] == simStaIp()[0] && ip[1] == simStaIp()[1] && ip[2] == simStaIp()[2];
-  if (lan) { SimHost* h = simHostAt(ip); if (!h) { delay(std::min<int32_t>(to, 3000)); return 0; } if (std::find(h->ports.begin(), h->ports.end(), port) == h->ports.end()) { delay(3); return 0; } delay(4 + esp_random() % 6); }
+  if (lan && WiFi.SSID().startsWith("ardrone")) { delay(6); if (ip[3] != 1 || port != 5556) return 0; }   // the drone is alone on its own network
+  else if (lan) { SimHost* h = simHostAt(ip); if (!h) { delay(std::min<int32_t>(to, 3000)); return 0; } if (std::find(h->ports.begin(), h->ports.end(), port) == h->ports.end()) { delay(3); return 0; } delay(4 + esp_random() % 6); }
   else delay(28 + esp_random() % 20);
   c_ = std::make_shared<SimConn>(); c_->rip = ip; c_->rport = port; c_->lip = simStaIp(); c_->lport = 49152 + esp_random() % 9000; c_->tls = tls_; c_->host = ip.toString().c_str();
   auto k = c_; simAfter(0, [k] { simService(*k); if (k->onData && !k->in.empty()) k->onData(*k); });

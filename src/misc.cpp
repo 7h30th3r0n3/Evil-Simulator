@@ -16,11 +16,12 @@
 #include <emscripten.h>
 
 // ---- Serial ----
+static HardwareSerial* s_uart[3]; HardwareSerial* HardwareSerial::simOn(int p) { return s_uart[p]; }
 HardwareSerial Serial(0), Serial0(0), Serial1(1), Serial2(2);
 EM_JS(void, js_serial, (const char* p, int n), { if (Module.onSimSerial) Module.onSimSerial(UTF8ToString(p, n)); });
 void simUartTx(HardwareSerial& s, const uint8_t* d, size_t n);   // peers.cpp
-void HardwareSerial::begin(unsigned long b, uint32_t, int8_t rx, int8_t tx, bool, unsigned long, uint8_t) { baud_ = b; if (rx >= 0) rxPin = rx; if (tx >= 0) txPin = tx; open_ = true; rx_.clear(); }
-void HardwareSerial::end(bool) { open_ = false; if (port_) rx_.clear(); }
+void HardwareSerial::begin(unsigned long b, uint32_t, int8_t rx, int8_t tx, bool, unsigned long, uint8_t) { baud_ = b; if (rx >= 0) rxPin = rx; if (tx >= 0) txPin = tx; open_ = true; rx_.clear(); if (port_ > 0 && port_ < 3) s_uart[port_] = this; }
+void HardwareSerial::end(bool) { open_ = false; if (port_ > 0 && port_ < 3 && s_uart[port_] == this) s_uart[port_] = nullptr; if (port_) rx_.clear(); }
 int HardwareSerial::available() { ::millis(); return rx_.size(); } int HardwareSerial::peek() { return rx_.empty() ? -1 : rx_.front(); } int HardwareSerial::read() { if (rx_.empty()) { ::millis(); return -1; } uint8_t c = rx_.front(); rx_.pop_front(); return c; }
 size_t HardwareSerial::read(uint8_t* b, size_t n) { size_t i = 0; while (i < n && !rx_.empty()) { b[i++] = rx_.front(); rx_.pop_front(); } return i; }
 size_t HardwareSerial::readBytes(uint8_t* b, size_t n) { size_t i = 0; uint32_t t = ::millis(); while (i < n) { if (!rx_.empty()) { b[i++] = rx_.front(); rx_.pop_front(); t = ::millis(); } else { if (::millis() - t > getTimeout()) break; delay(1); } } return i; }

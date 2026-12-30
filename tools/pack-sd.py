@@ -17,6 +17,7 @@ for name in sorted(files):
     b = open(files[name], "rb").read()
     if name == "/sd/evil/config/config.txt":   # joined to the lab network at boot, so the LAN modules work at once
         b = b.replace(b"wifi_ssid=\n", b"wifi_ssid=Evil-Lab\n").replace(b"wifi_password=\n", b"wifi_password=password123\n")
+        for k, v in {"ssh_user": "pi", "ssh_host": "192.168.1.50", "ssh_password": "raspberry", "ssh_port": "22", "tcp_host": "tunnel.example", "tcp_port": "4444", "llm_host": "llm.example"}.items(): b = b.replace(f"{k}=\n".encode(), f"{k}={v}\n".encode())
     index.append([name, len(b)]); blob += b
 j = json.dumps(index, ensure_ascii=False).encode()
 with open(os.path.join(root, "web/sd.bin"), "wb") as f: f.write(struct.pack("<I", len(j)) + j + blob)

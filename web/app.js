@@ -46,7 +46,7 @@ async function start(files) {
   const made = new Set();
   if (files) for (const [p, d] of files) { mkdirs(M.FS, p, made); M.FS.writeFile(p, d); }
   else { const v = new DataView(sdImage), n = v.getUint32(0, true), idx = JSON.parse(new TextDecoder().decode(new Uint8Array(sdImage, 4, n))); let o = 4 + n; for (const [p, sz] of idx) { mkdirs(M.FS, p, made); M.FS.writeFile(p, new Uint8Array(sdImage, o, sz)); o += sz; } }
-  if (mine !== seq) return; M._sim_seed && M._sim_seed(Math.random() * 1e9 | 0); M._sim_start(); sim = M; carry = 0; last = performance.now(); $('boot').hidden = true;
+  if (mine !== seq) return; M._sim_seed && M._sim_seed(Math.random() * 1e9 | 0); M._sim_start(); sim = M; putTag(); carry = 0; last = performance.now(); $('boot').hidden = true;
 }
 function sdFiles(M) { const out = [], walk = d => { for (const n of M.FS.readdir(d)) { if (n === '.' || n === '..') continue; const p = d + '/' + n, st = M.FS.stat(p); if (M.FS.isDir(st.mode)) walk(p); else out.push([p, M.FS.readFile(p)]); } }; walk('/sd'); return out; }
 const serial = s => sim && sim.ccall('sim_serial', null, ['string'], [s + '\n']);
@@ -85,6 +85,7 @@ addEventListener('keydown', e => {
 const release = code => { const p = pressed.get(code); if (!p) return; pressed.delete(code); setTimeout(() => { key(p[0], p[1], 0); if (p[2]) key(2, 1, 0); }, Math.max(0, 50 - (performance.now() - p[3]))); };
 addEventListener('keyup', e => release(e.code)); addEventListener('blur', () => { for (const c of [...pressed.keys()]) release(c); });
 
+const putTag = () => sim && sim._sim_tag(+$('tag').value); $('tag').onchange = putTag;
 $('screen').onclick = () => $('device').classList.toggle('big');
 for (const b of $('tabs').children) b.onclick = () => { for (const x of $('tabs').children) { x.setAttribute('aria-selected', x === b); $('p-' + x.dataset.t).hidden = x !== b; } };
 $('find').oninput = () => { const q = $('find').value.toLowerCase(); for (const li of $('list').children) li.hidden = !li.textContent.toLowerCase().includes(q); };
