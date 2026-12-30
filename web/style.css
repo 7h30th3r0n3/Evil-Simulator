@@ -17,6 +17,9 @@ main { flex:1; display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px
 #keys button { position:absolute; width:6.2%; height:12.4%; transform:translateX(-50%); background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent }
 #keys button::after { content:""; position:absolute; left:13%; right:13%; bottom:4%; height:35%; border-radius:32% / 46% }
 #keys button:hover::after { background:rgba(255,255,255,.16) }
+#keys button::after { transition:box-shadow .15s, background .15s }
+#keys button.type::after { background:rgba(70,220,255,.2); box-shadow:0 0 0 1px rgba(70,220,255,.5) }
+#keys button.use::after { background:rgba(60,255,110,.42); box-shadow:0 0 0 2px #3cff6e, 0 0 12px 4px rgba(60,255,110,.65) }
 #keys button.on::after { background:rgba(255,122,42,.55) }
 #keys button:focus-visible { outline:2px solid var(--hot); border-radius:8px }
 #boot { position:absolute; left:24.88%; top:7.16%; width:29.18%; height:26.95%; display:grid; place-items:center; background:#000; border-radius:1.2% / 2%; color:var(--dim); font-size:13px } #boot p { margin:0; padding:4px }

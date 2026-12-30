@@ -31,7 +31,16 @@ let mx = 50, my = 60; function mouse(x, y) { mx = Math.min(94, Math.max(2, mx + 
 const TEXT = {
   wifi: t => t ? 'The device joined ' + t : 'The device left the WiFi network', ap: t => t ? 'New access point on the air: ' + t : 'The access point went off', beacon: t => 'Phones now list the network "' + t + '"', deauth: () => 'Deauthentication frames on the air, clients drop and reconnect', bleadv: t => t ? 'Bluetooth advertisement: ' + t : '', blepeer: t => t, ledstrip: t => 'LED strip: ' + t, usb: t => t === 'ncm' ? 'The PC found a new USB network adapter' : 'The PC found a new USB device', reboot: () => 'The device restarts', sleep: () => 'The device sleeps, press a key', victim: t => t, lan: t => t };
 function setModule(n) { $('nowname').textContent = n || 'Main menu'; const p = n && (window.WIKI_PAGES[n] || null); $('nowwiki').href = WIKI + (p || ''); $('nowwiki').textContent = p ? 'Wiki page for this feature' : 'Open the wiki'; for (const b of $('list').querySelectorAll('button')) b.classList.toggle('cur', b.textContent === n); }
+// Light the keys the firmware is listening to on this screen (list built by src/keys.cpp).
+function showKeys(t) {
+  const w = new Set(t.split(' ').filter(Boolean)), text = w.has('text'), any = w.has('any');
+  btn.forEach((b, i) => {
+    const r = i / 14 | 0, c = i % 14, ch = KEYS[r][c], alt = SHIFTED[i], n = ch.charCodeAt(0), plain = w.has(String(n)), shifted = alt > ' ' && !/[A-Z]/.test(alt) && w.has(String(alt.charCodeAt(0)));
+    b.classList.toggle('use', plain || shifted || ch === '\x01' && w.has('fn') || ch === '\x03' && w.has('ctrl')); b.classList.toggle('type', any && !(r > 1 && c < 2 || r === 3 && c < 3) || text && n >= 32 && ch !== '`');
+  });
+}
 function onEvent(k, t) {
+  if (k === 'keys') return showKeys(t);
   if (k === 'module') return setModule(t); if (k === 'hidkey') { const [c, d] = t.split(',').map(Number); return hid(c, d); } if (k === 'hidmouse') { const [x, y] = t.split(',').map(Number); return mouse(x, y); }
   if (k === 'led') { const [r, g, b] = t.split(',').map(Number), on = r + g + b; $('led').style.background = on ? `rgb(${r * 4},${g * 4},${b * 4})` : 'none'; $('led').style.boxShadow = on ? `0 0 24px 8px rgb(${r * 4},${g * 4},${b * 4})` : 'none'; return; }
   if (TEXT[k]) feed(TEXT[k](t));
@@ -41,7 +50,7 @@ function onEvent(k, t) {
 let sdImage = null, menuLog = null;
 function mkdirs(FS, p, made) { const d = p.slice(0, p.lastIndexOf('/')); if (!made.has(d)) { FS.mkdirTree(d); made.add(d); } }
 async function start(files) {
-  const mine = ++seq; sim = null; setModule('');
+  const mine = ++seq; sim = null; setModule(''); showKeys('');
   const M = await EvilSim({ onSimSerial: s => { if (mine !== seq) return; if (menuLog !== null) menuLog += s; else term(s); }, onSimEvent: (k, t) => mine === seq && onEvent(k, t), onSimTone: tone, onSimPcm: pcm, print() {}, printErr: s => console.warn(s) });
   const made = new Set();
   if (files) for (const [p, d] of files) { mkdirs(M.FS, p, made); M.FS.writeFile(p, d); }

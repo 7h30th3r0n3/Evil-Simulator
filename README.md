@@ -19,7 +19,8 @@ make serve                      # builds, then http://localhost:8791
 | Path | Role |
 | --- | --- |
 | `firmware/` | Evil-M5Project, as a submodule, never modified |
-| `tools/patch-firmware.sh` | copies it to `build/fw` and applies the three edits a browser needs |
+| `tools/patch-firmware.sh` | copies it to `build/fw` and applies the edits a browser needs |
+| `tools/key-hints.py`, `src/keys.cpp` | note which keys the current screen tests for, so the page can light them up |
 | `shim/` | headers that stand in for ESP-IDF, the Arduino core, BLE, M5Unified, RadioLib |
 | `src/rt.cpp` | FreeRTOS on fibers, with a virtual clock |
 | `src/gfx.cpp` | screen, keyboard, speaker |
@@ -30,6 +31,7 @@ make serve                      # builds, then http://localhost:8791
 | `sd-extra/` | sample captures and settings added to the simulated SD card |
 | `web/` | the page |
 | `tests/sweep.cjs` | opens every menu entry in a fresh boot and reports crashes |
+| `tests/keys.cjs` | lists the keys lit on the first screen of every entry |
 
 ## Limits
 

@@ -7,6 +7,8 @@ mkdir -p build/fw
 cp -au firmware/src firmware/boards/cardputer build/fw/
 # replaced by src/ssh_sim.cpp and src/usb_ncm_sim.cpp
 rm -f build/fw/src/modules/net/ssh_backend.cpp build/fw/src/core/usb_ncm.cpp
+# note which keys each screen listens to
+python3 tools/key-hints.py
 # CPU cycle counter: inline assembly -> simulator clock
 f=src/modules/ble/tagtinker.h
 if grep -q 'csrr %0, cycle' build/fw/$f; then

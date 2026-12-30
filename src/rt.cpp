@@ -227,7 +227,7 @@ int settimeofday(const struct timeval*, const struct timezone*) { return 0; }
 int mbedtls_hardware_poll(void*, unsigned char* o, size_t n, size_t* l) { esp_fill_random(o, n); *l = n; return 0; }
 }
 extern std::string simModuleName;
-void simModule(const char* n) { simModuleName = n ? n : ""; simEvent("module", n ? n : ""); }
+void simKeysClear(); void simModule(const char* n) { simKeysClear(); simModuleName = n ? n : ""; simEvent("module", n ? n : ""); }
 // libc's fsync suspends the whole program through Asyncify, which would break the fibers. Files live in memory: nothing to sync.
 extern "C" { int fsync(int) { return 0; } int fdatasync(int) { return 0; } }
 

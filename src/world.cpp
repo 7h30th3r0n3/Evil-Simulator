@@ -89,9 +89,9 @@ void simServices(SimConn& c, SimHost* h);   // world_net.cpp
 void simService(SimConn& c) {
   if (c.rport == 5556 && WiFi.SSID().startsWith("ardrone")) { c.onData = [](SimConn& c) { if (c.in.find("290717696") != std::string::npos) { static uint64_t t = 0; if (simNowUs() - t > 5000000) simEvent("lan", "The toy drone cuts its motors and lands"); t = simNowUs(); } c.in.clear(); }; return; }
   simServices(c, simHostAt(c.rip)); }
-void simBleWorld(); void simVictims(); void simPeersBegin();
+void simBleWorld(); void simVictims(); void simPeersBegin(); void simKeysBegin();
 void simWorldBegin() {
   auto st = [](const char* m, int a, int r) { Sta s; memcpy(s.mac, hex(m).data(), 6); s.ap = a; s.rssi = r; s_stas.push_back(s); };
   st("F84D8931AA10", 0, -44); st("40A108526B21", 0, -52); st("DCA632881A50", 0, -57); st("5E2A710C4491", 1, -59); st("A6183F902D07", 1, -63); st("B827EB4419C3", 2, -61); st("3C5AB48E7102", 2, -68); st("9C305B12E8D4", 3, -66); st("001A2B77C0D1", 4, -64); st("7085C2F03B59", 5, -67); st("ACBC32994E08", 7, -72); st("E0B9A53D1764", 11, -79); st("2CF05D8831BE", 12, -83);
-  simEvery(5, simPromTick); simEvery(500, simVictims); simEvery(20000, [] { if (simPromOn()) { size_t i = esp_random() % s_stas.size(); kicked(i); } }); simBleWorld(); simPeersBegin();
+  simEvery(5, simPromTick); simEvery(500, simVictims); simEvery(20000, [] { if (simPromOn()) { size_t i = esp_random() % s_stas.size(); kicked(i); } }); simBleWorld(); simPeersBegin(); simKeysBegin();
 }
