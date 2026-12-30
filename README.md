@@ -26,8 +26,17 @@ make serve                      # builds, then http://localhost:8791
 | `src/net.cpp`, `src/ble.cpp`, `src/chips.cpp`, `src/misc.cpp` | WiFi and sockets, Bluetooth, the HAT radio chips, serial, SD and USB |
 | `src/world*.cpp` | the invented neighbourhood |
 | `vendor/` | M5GFX, Arduino libraries, mbedTLS, TinyGPSPlus: only the files the build uses |
+| `src/victims.cpp`, `src/peers.cpp` | phones and PCs that fall for the attacks, the ESP32-C5, mesh friends, GPS |
+| `sd-extra/` | sample captures and settings added to the simulated SD card |
 | `web/` | the page |
 | `tests/sweep.cjs` | opens every menu entry in a fresh boot and reports crashes |
+
+## Limits
+
+- Any WiFi password of 8 characters or more is accepted. `Evil-Lab` / `password123` is joined at boot.
+- The NFC relay needs a second device, so it only shows its waiting screens.
+- LLM Chat answers with a canned text.
+- Timing, memory use and radio range are not those of a real Cardputer: test firmware changes on hardware.
 
 ## Before making this public
 
