@@ -151,7 +151,7 @@ esp_err_t esp_timer_stop(esp_timer_handle_t t) { t->on = false; return ESP_OK; }
 esp_err_t esp_timer_delete(esp_timer_handle_t t) { s_timers.remove(t); delete t; return ESP_OK; }
 
 uint8_t simPins[64];
-static std::map<int, std::pair<void (*)(void*), void*>> s_isr;
+static std::map<int, std::function<void()>> s_isr;
 void simPinWritten(uint8_t pin, uint8_t v);
 int simPinRead(uint8_t pin);
 void pinMode(uint8_t, uint8_t) {}
@@ -159,8 +159,8 @@ void digitalWrite(uint8_t p, uint8_t v) { if (p < 64) { simPins[p] = v; simPinWr
 int digitalRead(uint8_t p) { pollYield(1); return p < 64 ? simPinRead(p) : 0; }
 uint16_t analogRead(uint8_t) { return 1800 + esp_random() % 60; }
 uint32_t analogReadMilliVolts(uint8_t) { return 1650; }
-void attachInterrupt(uint8_t p, void (*h)(void), int) { s_isr[p] = {(void (*)(void*))h, nullptr}; }
-void attachInterruptArg(uint8_t p, void (*h)(void*), void* a, int) { s_isr[p] = {h, a}; }
+void attachInterrupt(uint8_t p, void (*h)(void), int) { s_isr[p] = h; }
+void attachInterruptArg(uint8_t p, void (*h)(void*), void* a, int) { s_isr[p] = [h, a] { h(a); }; }
 void detachInterrupt(uint8_t p) { s_isr.erase(p); }
 bool ledcAttach(uint8_t, uint32_t, uint8_t) { return true; }
 bool ledcWrite(uint8_t, uint32_t) { return true; }
@@ -226,6 +226,13 @@ char* utoa(unsigned v, char* s, int b) { char t[34]; int n = 0; do { int d = v %
 int settimeofday(const struct timeval*, const struct timezone*) { return 0; }
 int mbedtls_hardware_poll(void*, unsigned char* o, size_t n, size_t* l) { esp_fill_random(o, n); *l = n; return 0; }
 }
-void simModule(const char* n) { simEvent("module", n ? n : ""); }
+extern std::string simModuleName;
+void simModule(const char* n) { simModuleName = n ? n : ""; simEvent("module", n ? n : ""); }
 // libc's fsync suspends the whole program through Asyncify, which would break the fibers. Files live in memory: nothing to sync.
 extern "C" { int fsync(int) { return 0; } int fdatasync(int) { return 0; } }
+
+// Used by the simulated Sub-GHz receiver: let time pass between two edges, then fire the pin interrupt.
+void simAdvanceUs(uint32_t us) { s_now += us; }
+bool simIrq(uint8_t pin) { auto it = s_isr.find(pin); if (it == s_isr.end()) return false; it->second(); return true; }
+bool simIrqArmed(uint8_t pin) { auto it = s_isr.find(pin); return it != s_isr.end(); }
+std::string simModuleName;

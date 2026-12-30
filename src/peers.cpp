@@ -6,7 +6,6 @@
 #include <cmath>
 void simUartTx(HardwareSerial&, const uint8_t*, size_t) {}
 void simEspNowTx(const uint8_t*, const std::string&) {}
-void simLoraTx(float, uint8_t, const std::string&) {}
 static void gps() {
   if (!(Serial2.simOpen() && Serial2.rxPin == 15) && !(Serial1.simOpen() && Serial1.rxPin == 15)) return;
   HardwareSerial& s = Serial2.simOpen() && Serial2.rxPin == 15 ? Serial2 : Serial1; if (s.baudRate() != 115200) return;
@@ -16,6 +15,4 @@ static void gps() {
   snprintf(b, sizeof b, "GNRMC,%02d%02d%02d.00,A,%s,N,%s,E,2.4,084.4,%02d%02d%02d,,,A", g.tm_hour, g.tm_min, g.tm_sec, dm(lat, 2).c_str(), dm(lon, 3).c_str(), g.tm_mday, g.tm_mon + 1, g.tm_year % 100); out(b);
   snprintf(b, sizeof b, "GNGGA,%02d%02d%02d.00,%s,N,%s,E,1,11,0.9,38.2,M,47.0,M,,", g.tm_hour, g.tm_min, g.tm_sec, dm(lat, 2).c_str(), dm(lon, 3).c_str()); out(b);
 }
-void simPeersBegin() { simEvery(1000, gps); }
-extern "C" { void simPinWritten(uint8_t, uint8_t) {} int simPinRead(uint8_t p) { return simPins[p]; } }
-uint8_t SPIClass::transfer(uint8_t) { return 0xFF; }
+void simChipsBegin(); void simPeersBegin() { simChipsBegin(); simEvery(1000, gps); }
